@@ -5,6 +5,7 @@ version: 0.9.0+3
 homepage: https://github.com/fluttercommunity/flutter_workmanager
 repository: https://github.com/fluttercommunity/flutter_workmanager
 issue_tracker: https://github.com/fluttercommunity/flutter_workmanager/issues
+publish_to: none
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -13,9 +14,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  workmanager_platform_interface: ^0.9.1+1
-  workmanager_android: ^0.9.0+2
-  workmanager_apple: ^0.9.1+2
+  workmanager_platform_interface:
+    git:
+      url: https://github.com/nc-photos/flutter_workmanager.git
+      ref: v0.9.0-nc-photos-1
+      path: workmanager_platform_interface
+  workmanager_android:
+    git:
+      url: https://github.com/nc-photos/flutter_workmanager.git
+      ref: v0.9.0-nc-photos-1
+      path: workmanager_android
+  workmanager_apple:
+    git:
+      url: https://github.com/nc-photos/flutter_workmanager.git
+      ref: v0.9.0-nc-photos-1
+      path: workmanager_apple
 
 dependency_overrides:
   workmanager_platform_interface:
