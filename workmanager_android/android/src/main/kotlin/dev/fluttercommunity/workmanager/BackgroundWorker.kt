@@ -1,12 +1,18 @@
 package dev.fluttercommunity.workmanager
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.concurrent.futures.CallbackToFutureAdapter
+import androidx.core.app.NotificationCompat
+import androidx.work.ForegroundInfo
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.google.common.util.concurrent.ListenableFuture
+import dev.fluttercommunity.workmanager.pigeon.AndroidForegroundInfo
 import dev.fluttercommunity.workmanager.pigeon.TaskStatus
 import dev.fluttercommunity.workmanager.pigeon.WorkmanagerFlutterApi
 import io.flutter.embedding.engine.FlutterEngine
@@ -45,6 +51,28 @@ class BackgroundWorker(
                     }
                 }
 
+    private val foregroundInfo
+        get() =
+            workerParams.inputData.keyValueMap
+                .filter { it.key.startsWith("foreground_") }
+                .mapKeys { it.key.replace("foreground_", "") }
+                .let {
+                    if (!it.containsKey("notificationChannelId")) {
+                        null
+                    } else {
+                        AndroidForegroundInfo(
+                            it["notificationChannelId"] as String,
+                            it["notificationChannelName"] as String,
+                            it["notificationChannelDescription"] as String,
+                            it["notificationChannelImportance"] as Long,
+                            it["notificationTitle"] as String,
+                            it["notificationContent"] as String?,
+                            it["foregroundServiceType"] as Long,
+                            it["notificationId"] as Long,
+                        )
+                    }
+                }
+
     private val dartTask
         get() = workerParams.inputData.getString(DART_TASK_KEY)
 
@@ -69,6 +97,11 @@ class BackgroundWorker(
 
         if (!flutterLoader.initialized()) {
             flutterLoader.startInitialization(applicationContext)
+        }
+
+        val fi = foregroundInfo
+        if (fi != null) {
+            setForegroundAsync(createForegroundInfo(fi))
         }
 
         flutterLoader.ensureInitializationCompleteAsync(
@@ -216,6 +249,42 @@ class BackgroundWorker(
                     stopEngine(Result.failure(), exception?.message)
                 }
             }
+        }
+    }
+
+    private fun createForegroundInfo(foregroundInfo: AndroidForegroundInfo): ForegroundInfo {
+        createNotificationChannel(
+            foregroundInfo.notificationChannelId,
+            foregroundInfo.notificationChannelName,
+            foregroundInfo.notificationChannelDescription,
+            foregroundInfo.notificationChannelImportance
+        )
+
+        val builder = NotificationCompat.Builder(applicationContext, foregroundInfo.notificationChannelId)
+        builder.setContentTitle(foregroundInfo.notificationTitle)
+            .setTicker(foregroundInfo.notificationTitle)
+            .setOngoing(true)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+        if (foregroundInfo.notificationContent != null) {
+            builder.setContentText(foregroundInfo.notificationContent)
+        }
+        val notification = builder.build()
+
+        return ForegroundInfo(
+            foregroundInfo.notificationId.toInt(),
+            notification,
+            foregroundInfo.foregroundServiceType.toInt()
+        )
+    }
+
+    private fun createNotificationChannel(
+        id: String, name: String, description: String, importance: Long
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val mChannel = NotificationChannel(id, name, importance.toInt())
+            mChannel.description = description
+            val notificationManager = applicationContext.getSystemService(NotificationManager::class.java)
+            notificationManager.createNotificationChannel(mChannel)
         }
     }
 }

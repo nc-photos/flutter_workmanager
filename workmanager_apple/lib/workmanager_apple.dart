@@ -39,6 +39,7 @@ class WorkmanagerApple extends WorkmanagerPlatform {
     Duration? backoffPolicyDelay,
     String? tag,
     OutOfQuotaPolicy? outOfQuotaPolicy,
+    AndroidForegroundInfo? androidForegroundInfo,
   }) async {
     await _api.registerOneOffTask(OneOffTaskRequest(
       uniqueName: uniqueName,

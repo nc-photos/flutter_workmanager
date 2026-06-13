@@ -13,6 +13,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import dev.fluttercommunity.workmanager.BackgroundWorker.Companion.DART_TASK_KEY
+import dev.fluttercommunity.workmanager.pigeon.AndroidForegroundInfo
 import dev.fluttercommunity.workmanager.pigeon.TaskStatus
 import java.util.concurrent.TimeUnit
 
@@ -109,6 +110,7 @@ class WorkManagerWrapper(
                         buildTaskInputData(
                             request.taskName,
                             request.inputData?.filterNotNullKeys(),
+                            request.androidForegroundInfo,
                         ),
                     ).setInitialDelay(
                         request.initialDelaySeconds ?: DEFAULT_INITIAL_DELAY_SECONDS,
@@ -162,6 +164,7 @@ class WorkManagerWrapper(
                     buildTaskInputData(
                         request.taskName,
                         request.inputData?.filterNotNullKeys(),
+                        null,
                     ),
                 ).setInitialDelay(
                     request.initialDelaySeconds ?: DEFAULT_INITIAL_DELAY_SECONDS,
@@ -201,6 +204,7 @@ class WorkManagerWrapper(
     private fun buildTaskInputData(
         dartTask: String,
         payload: Map<String, Any>?,
+        foregroundInfo: AndroidForegroundInfo?,
     ): Data {
         val builder =
             Data
@@ -237,6 +241,16 @@ class WorkManagerWrapper(
                     )
                 }
             }
+        }
+        if (foregroundInfo != null) {
+            builder.putString("foreground_notificationChannelId", foregroundInfo.notificationChannelId)
+            builder.putString("foreground_notificationChannelName", foregroundInfo.notificationChannelName)
+            builder.putString("foreground_notificationChannelDescription", foregroundInfo.notificationChannelDescription)
+            builder.putLong("foreground_notificationChannelImportance", foregroundInfo.notificationChannelImportance)
+            builder.putString("foreground_notificationTitle", foregroundInfo.notificationTitle)
+            builder.putString("foreground_notificationContent", foregroundInfo.notificationContent)
+            builder.putLong("foreground_foregroundServiceType", foregroundInfo.foregroundServiceType)
+            builder.putLong("foreground_notificationId", foregroundInfo.notificationId)
         }
 
         return builder.build()

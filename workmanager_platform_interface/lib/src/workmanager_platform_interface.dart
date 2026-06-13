@@ -64,6 +64,7 @@ abstract class WorkmanagerPlatform extends PlatformInterface {
     Duration? backoffPolicyDelay,
     String? tag,
     OutOfQuotaPolicy? outOfQuotaPolicy,
+    AndroidForegroundInfo? androidForegroundInfo,
   }) {
     throw UnimplementedError('registerOneOffTask() has not been implemented.');
   }
@@ -170,6 +171,7 @@ class _PlaceholderImplementation extends WorkmanagerPlatform {
     Duration? backoffPolicyDelay,
     String? tag,
     OutOfQuotaPolicy? outOfQuotaPolicy,
+    AndroidForegroundInfo? androidForegroundInfo,
   }) async {
     throw UnimplementedError(
       'No implementation found for workmanager on this platform.',

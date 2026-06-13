@@ -181,6 +181,7 @@ class Workmanager {
     Duration? backoffPolicyDelay,
     String? tag,
     OutOfQuotaPolicy? outOfQuotaPolicy,
+    AndroidForegroundInfo? androidForegroundInfo,
   }) async {
     return _platform.registerOneOffTask(
       uniqueName,
@@ -193,6 +194,7 @@ class Workmanager {
       backoffPolicyDelay: backoffPolicyDelay,
       tag: tag,
       outOfQuotaPolicy: outOfQuotaPolicy,
+      androidForegroundInfo: androidForegroundInfo,
     );
   }
 

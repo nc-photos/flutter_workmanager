@@ -193,6 +193,7 @@ class OneOffTaskRequest {
     this.tag,
     this.existingWorkPolicy,
     this.outOfQuotaPolicy,
+    this.androidForegroundInfo,
   });
 
   String uniqueName;
@@ -204,6 +205,7 @@ class OneOffTaskRequest {
   String? tag;
   ExistingWorkPolicy? existingWorkPolicy;
   OutOfQuotaPolicy? outOfQuotaPolicy;
+  AndroidForegroundInfo? androidForegroundInfo;
 }
 
 class PeriodicTaskRequest {
@@ -249,6 +251,30 @@ class ProcessingTaskRequest {
   int? initialDelaySeconds;
   NetworkType? networkType;
   bool? requiresCharging;
+}
+
+class AndroidForegroundInfo {
+  AndroidForegroundInfo({
+    required this.notificationChannelId,
+    required this.notificationChannelName,
+    required this.notificationChannelDescription,
+    required this.notificationChannelImportance,
+    required this.notificationTitle,
+    this.notificationContent,
+    required this.foregroundServiceType,
+    required this.notificationId,
+  });
+
+  String notificationChannelId;
+  String notificationChannelName;
+  String notificationChannelDescription;
+  int notificationChannelImportance;
+
+  String notificationTitle;
+  String? notificationContent;
+
+  int foregroundServiceType;
+  int notificationId;
 }
 
 // Host API (Flutter calls native)

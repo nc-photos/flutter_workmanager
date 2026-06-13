@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:workmanager_platform_interface/workmanager_platform_interface.dart';
 
 /// Android implementation of [WorkmanagerPlatform].
@@ -39,6 +40,7 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
     Duration? backoffPolicyDelay,
     String? tag,
     OutOfQuotaPolicy? outOfQuotaPolicy,
+    AndroidForegroundInfo? androidForegroundInfo,
   }) async {
     await _api.registerOneOffTask(OneOffTaskRequest(
       uniqueName: uniqueName,
@@ -55,6 +57,7 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
           : null,
       tag: tag,
       outOfQuotaPolicy: outOfQuotaPolicy,
+      androidForegroundInfo: androidForegroundInfo,
     ));
   }
 
